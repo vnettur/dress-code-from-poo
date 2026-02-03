@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:15
+    container_name: fashion_db
+    restart: always
+    environment:
+      POSTGRES_DB: fashion_app
+      POSTGRES_USER: fashion_user
+      POSTGRES_PASSWORD: fashion_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: fashion_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: fashion_pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@fashion.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - db
+
+volumes:
+  db_data:
+  pgadmin_data:
